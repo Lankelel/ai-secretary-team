@@ -6,7 +6,6 @@
 
 ![Claude Code](https://img.shields.io/badge/runtime-Claude%20Code-blueviolet)
 ![Status](https://img.shields.io/badge/status-active-success)
-![License](https://img.shields.io/badge/license-MIT-green)
 
 > ⚠️ **隐私声明**：公开版**不含任何个人数据**——记忆、健康、持仓、日报等全部以**空模板 / 示例**呈现，仅展示框架与机制，**不构成任何投资 / 健康建议**。
 
@@ -37,28 +36,53 @@
 系统分两个"前台"，**git 仓库是它们之间的总线**：本地写、推送；云端拉取、转发到手机。
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'fontSize':'18px'}, 'flowchart': {'nodeSpacing': 55, 'rankSpacing': 75, 'padding': 14}}}%%
 flowchart LR
-    subgraph A["前台A · 本地 Claude Code（重活）"]
-        SLASH["/秘书 /晨报 /复盘 /投资简报 /运动"] --> FILES["写入 记忆 / 日报 / outbox"]
-        TASK["Windows 任务计划<br/>每日 08:07 自动出投资简报"] --> FILES
+    classDef local fill:#eef2ff,stroke:#6366f1,stroke-width:1.5px,color:#1e1b4b;
+    classDef cloud fill:#fff1f2,stroke:#fb7185,stroke-width:1.5px,color:#4c0519;
+    classDef bus fill:#fffbeb,stroke:#f59e0b,stroke-width:3px,color:#451a03;
+    classDef phone fill:#ecfdf5,stroke:#10b981,stroke-width:2.5px,color:#022c22;
+
+    subgraph A["　前台A · 本地 Claude Code（重活）　"]
+        direction TB
+        SLASH["/秘书 · /晨报 · /复盘<br/>/投资简报 · /运动"]
+        TASK["Windows 任务计划<br/>每日 08:07 自动出投资简报"]
+        FILES["写入 记忆 / 日报 / outbox"]
+        SLASH --> FILES
+        TASK --> FILES
     end
-    FILES -->|git push| REPO[("Git 仓库<br/>本地↔云端总线")]
-    REPO -->|git pull · 每 15 min| B
-    subgraph B["前台B · 云端 Agent（轻活 + 推送）"]
-        CRON["定时任务<br/>晨报 / 体重 / 三餐点评 / 复盘提醒"] --> PUSH["手机 App 推送"]
+
+    REPO[("📦 Git 仓库<br/>本地 ↔ 云端总线")]:::bus
+
+    subgraph B["　前台B · 云端 Agent（轻活 + 推送）　"]
+        direction TB
+        CRON["定时任务<br/>晨报 / 体重 / 三餐 / 复盘提醒"]
+        PUSH["手机 App 推送"]
+        CRON --> PUSH
     end
-    PUSH --> PHONE["📱 手机"]
+
+    PHONE["📱 手机"]:::phone
+
+    FILES ==>|git push| REPO
+    REPO ==>|git pull · 每 15min| CRON
+    PUSH ==> PHONE
+
+    class SLASH,TASK,FILES local
+    class CRON,PUSH cloud
 ```
 
 **两条设计轴**（决定每个任务放哪）：
 1. **算力轴**：重活（联网 + 重计算，如出投资简报、复盘）放**本地 Claude**；轻活（提醒 / 定性点评 / relay）放**云端**。
 2. **送达轴**：要在手机上消费、人不在电脑前 → **云端中转推手机**；纯在电脑前做 → 本地即可。
 
-**推送流程举例**
-- 📈 **投资简报**：本地 08:07 自动出稿 → `push` → 云端 09:00「晨报」任务 `pull` 读它 → 合并今日待办 → 推手机。
-- 🌅 **晨报**：本地 `/复盘` 生成「明日晨报」→ `push` → 次日 09:00 云端 `pull` → 推手机。
-- 🍽️ **三餐点评**：手机发照片 → 云端做**定性结构点评**（主食/蛋白/蔬菜/油 偏多偏少，不估卡路里）。
-- ⏰ **提醒类**（体重 / 创业追问 / 复盘）：云端按点推手机 → 提醒你回电脑做重活。
+**推送流程举例**（5 个秘书各自的链路）
+- 📈 **投资简报**（投资顾问）：本地 08:07 自动出稿 → `push` → 云端 09:00「晨报」任务 `pull` 读它 → 合并今日待办 → 推手机。
+- 📊 **持仓解读 / 再平衡提醒**（投资顾问）：在电脑前问它解读配置系统的调仓单、季度再平衡提醒——**只解读、不下单**。
+- 🌅 **晨报**（生活助理）：本地 `/复盘` 生成「明日晨报」→ `push` → 次日 09:00 云端 `pull` → 推手机。
+- 🌙 **晚间复盘**（人生导师）：云端 23:00 推提醒 → 回电脑跑本地 `/复盘`（**复盘三问 + 饮食日结 + 生成明日晨报**）→ `push`，次日晨报就用它。
+- 🍽️ **三餐点评**（健康顾问）：手机发照片 → 云端做**定性结构点评**（主食/蛋白/蔬菜/油 偏多偏少，不估卡路里）。
+- ⚖️ **体重提醒**（健康顾问）：云端 08:00 推"晨起空腹称重" → 本地录入 `health/体重记录`。
+- 🚀 **创业追问**（创业顾问）：云端 22:30 推一条 Challenger 追问 → 回电脑跟进创业进展。
 
 ---
 
@@ -122,6 +146,6 @@ git clone <your-repo>
 
 ---
 
-## License
+## 声明
 
-MIT · 仅作个人效率工具的框架展示，**不构成投资 / 健康建议**。
+仅作个人效率工具的框架展示；记忆/健康/简报均为空模板或示例，**不含个人数据**，**不构成投资 / 健康建议**。
