@@ -1,0 +1,23 @@
+# ===== 密钥 / 环境变量 =====
+.env
+.env.*
+!.env.example
+
+# ===== 日志（自动化运行产物）=====
+**/logs/
+*.log
+
+# ===== OS / IDE =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# ===== 提示：自用时，把你的真实个人数据排除提交（公开仓库内是空模板）=====
+# 例如把你真实的 memory/health/outbox 内容加进来，避免推上公开仓库：
+# memory/用户档案.md
+# memory/**/记忆.md
+# health/
+# outbox/投资简报-*.md
+# outbox/明日晨报.md
